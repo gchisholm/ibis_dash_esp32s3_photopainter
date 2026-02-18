@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>&#x1FAB6; Ibis Setup &#x1FAB6;</title>
+<style>
+:root {
+  --bg: #101022;
+  --card: #102a4a;
+  --loading-bg: #0a0a1a;
+  --accent: #e94560;
+  --success: #4fd2b0;
+  --danger: #e94560;
+  --text: #eef1fa;
+  --text-dim: #9da3cc;
+  --link: #7bb8ff;
+  --btn-primary: #e94560;
+  --btn-primary-hover: #ff5e79;
+  --btn-secondary: #1c3f7a;
+  --btn-secondary-hover: #285799;
+  --btn-success: #4fd2b0;
+  --btn-success-hover: #6ae5c4;
+  --btn-danger: #e94560;
+  --btn-danger-hover: #ff5e79;
+  --btn-text: #ffffff;
+  --step-inactive: #1c3f7a;
+  --step-active: #e94560;
+  --step-complete: #4fd2b0;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+#app {
+  width: 650px;
+  max-width: 100%;
+}
+
+/* ── Header ── */
+.header {
+  text-align: center;
+  padding-bottom: 12px;
+}
+.header h1 {
+  font-size: 24px;
+  font-weight: bold;
+  color: var(--accent);
+}
+
+/* ── Step Indicator ── */
+.steps {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 10px 8px;
+}
+.step {
+  flex: 1;
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+}
+.step-dot {
+  font-size: 14px;
+  color: var(--step-inactive);
+  line-height: 1.4;
+}
+.step-label {
+  font-size: 8px;
+  color: var(--text-dim);
+}
+.step.active .step-dot { color: var(--step-active); }
+.step.active .step-label { color: var(--text); }
+.step.complete .step-dot { color: var(--step-complete); }
+.step.complete .step-label { color: var(--step-complete); }
+
+/* ── Content Card ── */
+.card {
+  background: var(--card);
+  border-radius: 8px;
+  padding: 25px 30px;
+  min-height: 340px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.card h2 {
+  font-size: 16px;
+  font-weight: bold;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.card .subtitle {
+  font-size: 11px;
+  color: #ffffff;
+  margin-bottom: 20px;
+  text-align: center;
+  line-height: 1.5;
+}
+.card .note {
+  font-size: 9px;
+  color: var(--text-dim);
+  text-align: center;
+  margin-top: auto;
+  padding-top: 15px;
+}
+
+/* ── Forms ── */
+.form-row {
+  display: flex;
+  align-items: center;
+  padding: 8px 0;
+  width: 100%;
+  max-width: 420px;
+}
+.form-row label {
+  width: 160px;
+  flex-shrink: 0;
+  font-size: 11px;
+  color: var(--text);
+}
+.form-row input, .form-row select {
+  flex: 1;
+  padding: 6px 10px;
+  font-size: 11px;
+  font-family: inherit;
+  border: 1px solid #2a4a6a;
+  border-radius: 4px;
+  background: #0a1628;
+  color: var(--text);
+  outline: none;
+}
+.form-row input:focus, .form-row select:focus {
+  border-color: var(--accent);
+}
+.form-row select {
+  cursor: pointer;
+}
+.form-row .battery-est {
+  margin-left: 10px;
+  font-size: 10px;
+  font-weight: bold;
+  color: var(--success);
+  white-space: nowrap;
+}
+.show-pw-label {
+  margin-left: 10px;
+  font-size: 10px;
+  color: var(--text-dim);
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.show-pw-label input { width: auto; flex: none; }
+
+/* ── Buttons ── */
+.btn {
+  padding: 8px 25px;
+  font-size: 12px;
+  font-weight: bold;
+  font-family: inherit;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  color: var(--btn-text);
+  transition: background 0.15s;
+}
+.btn-primary { background: var(--btn-primary); }
+.btn-primary:hover { background: var(--btn-primary-hover); }
+.btn-secondary { background: var(--btn-secondary); }
+.btn-secondary:hover { background: var(--btn-secondary-hover); }
+.btn-success { background: var(--btn-success); }
+.btn-success:hover { background: var(--btn-success-hover); }
+.btn-danger { background: var(--btn-danger); }
+.btn-danger:hover { background: var(--btn-danger-hover); }
+.btn-lg { font-size: 12px; padding: 10px 35px; }
+
+/* ── Navigation ── */
+.nav {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 8px;
+}
+.nav .btn { min-width: 130px; padding: 8px 20px; font-size: 10px; }
+
+/* ── Status ── */
+.status {
+  font-size: 11px;
+  padding: 8px 0;
+}
+.status.connected { color: var(--success); }
+.status.disconnected { color: var(--danger); }
+.status.ok { color: var(--success); }
+
+/* ── Links ── */
+.link {
+  color: var(--link);
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 11px;
+}
+.link:hover { opacity: 0.8; }
+
+/* ── Overlay (loading + popup) ── */
+.overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+}
+.overlay.hidden { display: none; }
+
+.overlay-box {
+  background: var(--loading-bg);
+  border-radius: 12px;
+  padding: 40px;
+  text-align: center;
+  min-width: 400px;
+  max-width: 500px;
+}
+.overlay-box h3 {
+  font-size: 16px;
+  font-weight: bold;
+  color: var(--accent);
+  margin-bottom: 15px;
+}
+.overlay-box .feathers {
+  font-size: 12px;
+  color: var(--accent);
+  margin-bottom: 12px;
+  min-height: 20px;
+}
+.overlay-box .loading-msg {
+  font-size: 11px;
+  color: var(--success);
+  margin-bottom: 8px;
+}
+.overlay-box .loading-sub {
+  font-size: 11px;
+  color: var(--text);
+  line-height: 1.5;
+}
+.overlay-box .popup-msg {
+  font-size: 11px;
+  color: var(--text);
+  line-height: 1.6;
+  margin-bottom: 25px;
+  white-space: pre-line;
+}
+.overlay-box .popup-btns {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+.overlay-box .popup-btns .btn {
+  min-width: 90px;
+}
+
+/* ── Browser Warning ── */
+.browser-warning {
+  background: var(--card);
+  border-radius: 8px;
+  padding: 40px;
+  text-align: center;
+  max-width: 500px;
+  margin: 80px auto;
+}
+.browser-warning h2 { color: var(--danger); margin-bottom: 15px; }
+.browser-warning p { color: var(--text); font-size: 13px; line-height: 1.6; margin-bottom: 10px; }
+
+/* ── Danger zone ── */
+h2.danger { color: var(--danger); }
+
+/* ── Complete popup ── */
+.complete-box { max-width: 480px; }
+.complete-box h3 { color: var(--success); font-size: 18px; }
+.complete-box .btn { display: block; width: 100%; margin-bottom: 10px; padding: 12px; }
+</style>
+</head>
+<body>
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// OAuth Callback Detection — if this page loaded with ?code=, we're
+// the popup that Strava redirected back to. Send code to opener.
+// ═══════════════════════════════════════════════════════════════════
+(function() {
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get('code');
+  if (code && window.opener) {
+    try { window.opener.postMessage({ type: 'strava-oauth', code: code }, '*'); } catch(e) {}
+    document.body.innerHTML = '<div style="background:#0a0a1a;color:#4fd2b0;text-align:center;padding:80px 20px;font-family:Segoe UI,sans-serif;">' +
+      '<h1 style="font-size:52px;font-weight:900;letter-spacing:3px;margin-bottom:10px;">SUCCESS!!!</h1>' +
+      '<p style="font-size:20px;color:#9da3cc;margin-top:20px;">YOU CAN NOW CLOSE THIS WINDOW</p></div>';
+    setTimeout(() => window.close(), 3000);
+    return;
+  }
+  if (code && !window.opener) {
+    // User navigated directly with a code param — clean the URL
+    history.replaceState(null, '', window.location.pathname);
+  }
+  // Normal page load — continue to main app
+  window.__bootApp = true;
+})();
+</script>
+
+<div id="app" style="display:none">
+  <div class="header"><h1>&#x1FAB6; Ibis Setup &#x1FAB6;</h1></div>
+  <div class="steps" id="step-indicator"></div>
+  <div id="content"></div>
+  <div class="nav" id="nav">
+    <button class="btn btn-secondary" id="back-btn" style="display:none">&larr; Back</button>
+    <span></span>
+    <button class="btn btn-primary" id="next-btn">Next &rarr;</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="loading-overlay">
+  <div class="overlay-box">
+    <h3 id="loading-title"></h3>
+    <div class="feathers" id="loading-feathers">&#x1FAB6;</div>
+    <div class="loading-msg" id="loading-msg"></div>
+    <div class="loading-sub" id="loading-sub"></div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="popup-overlay">
+  <div class="overlay-box" id="popup-box"></div>
+</div>
+
+<div id="browser-warning" style="display:none">
+  <div class="browser-warning">
+    <h2>&#x1FAB6; Browser Not Supported</h2>
+    <p>Ibis Setup requires the <strong>Web Serial API</strong>, which is only available in <strong>Chrome</strong> or <strong>Edge</strong> on desktop.</p>
+    <p>Please open this page in Chrome or Edge.</p>
+  </div>
+</div>
+
+<script>
+if (!window.__bootApp) { /* OAuth callback took over — stop here */ }
+else {
+// ═════════════════════════════════════════════════════════════════
+// MAIN APPLICATION
+// ═════════════════════════════════════════════════════════════════
+
+// ── Browser check ──
+if (!('serial' in navigator)) {
+  document.getElementById('browser-warning').style.display = 'block';
+  throw new Error('Web Serial API not supported');
+}
+document.getElementById('app').style.display = 'block';
+
+// ── Constants ──
+const F = '\u{1FAB6}';
+const BAUD = 115200;
+const SPORT_TYPES = ['Run', 'Ride', 'Swim', 'Hike', 'Walk'];
+const TRACK_PERIODS = ['Yearly', 'Monthly', 'Weekly'];
+const REFRESH_OPTIONS = [
+  { label: 'Every hour',    hours: 1,   battery: '~3-5 days battery' },
+  { label: 'Every 6 hours', hours: 6,   battery: '~2-3 weeks battery' },
+  { label: 'Every 12 hours',hours: 12,  battery: '~1 month battery' },
+  { label: 'Once a day',    hours: 24,  battery: '~2 months battery' },
+  { label: 'Every 2 days',  hours: 48,  battery: '~3-4 months battery' },
+  { label: 'Once a week',   hours: 168, battery: '~6+ months battery' },
+];
+const STEP_NAMES = ['Connect', 'WiFi', 'Strava', 'Personalize', 'Options'];
+
+const FUNNY = {
+  connect: ['Waking up the sleepy ibis...','Teaching the ibis to speak USB...','Bribing the ibis with virtual worms...','Convincing the ibis we\'re friends...'],
+  load_config: ['Ibis is rummaging through its nest...','Reading the ibis\'s diary...','Asking the ibis what it remembers...','Ibis is checking its notes...'],
+  save_config: ['Ibis is writing this down...','Teaching the ibis your WiFi password...','Ibis is taking notes (with its beak)...','Storing secrets in the ibis nest...'],
+  test_wifi: ['Ibis is looking for the internet...','Ibis is sniffing for WiFi signals...','Teaching the ibis to connect to WiFi...','Checking if the internet has worms...'],
+  fetch_strava: ['Ibis is stalking your Strava profile...','Ibis is counting your kilometers...','Ibis is judging your running pace...','Downloading proof of your fitness...'],
+  update_display: ['Ibis is pecking at the screen...','Ibis is painting with e-ink...','Arranging pixels with beak precision...','The ibis is very focused right now...'],
+  wipe: ['Ibis is forgetting everything...','Erasing the ibis\'s memories...','Ibis is having a fresh start...','Wiping the ibis\'s tiny brain clean...'],
+  exchange: ['Ibis is negotiating with Strava...','Ibis is whispering your credentials...','Asking Strava for a backstage pass...','The ibis is doing a secret handshake...'],
+};
+
+function funnyMsg(cat) { const a = FUNNY[cat]; return a ? a[Math.floor(Math.random()*a.length)] : 'Ibis is doing ibis things...'; }
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// ═════════════════════════════════════════════════════════════════
+// Serial Connection
+// ═════════════════════════════════════════════════════════════════
+class SerialConnection {
+  constructor() {
+    this.port = null;
+    this.reader = null;
+    this.writer = null;
+    this.buffer = '';
+    this.connected = false;
+    this._readLoop = null;
+    this.onDisconnect = null;
+  }
+
+  async connect() {
+    this.port = await navigator.serial.requestPort();
+    await this.port.open({ baudRate: BAUD });
+    this.writer = this.port.writable.getWriter();
+    this.connected = true;
+    this.buffer = '';
+    this._readLoop = this._startReadLoop();
+
+    navigator.serial.addEventListener('disconnect', (e) => {
+      if (e.target === this.port || (e.port && e.port === this.port)) {
+        this._handleDisconnect();
+      }
+    });
+  }
+
+  async _startReadLoop() {
+    while (this.connected && this.port && this.port.readable) {
+      const reader = this.port.readable.getReader();
+      this.reader = reader;
+      try {
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          this.buffer += new TextDecoder().decode(value);
+        }
+      } catch (e) {
+        if (this.connected) this._handleDisconnect();
+      } finally {
+        try { reader.releaseLock(); } catch(e) {}
+      }
+    }
+  }
+
+  _handleDisconnect() {
+    this.connected = false;
+    if (this.onDisconnect) this.onDisconnect();
+  }
+
+  async sendCommand(cmd, waitFor, timeout = 15000) {
+    if (!this.connected) return null;
+    this.buffer = '';
+    const bytes = new TextEncoder().encode(cmd + '\n');
+
+    // Send in 32-byte chunks (matches Python app)
+    for (let i = 0; i < bytes.length; i += 32) {
+      await this.writer.write(bytes.slice(i, Math.min(i + 32, bytes.length)));
+      await sleep(50);
+    }
+
+    await sleep(500);
+
+    const start = Date.now();
+    while (Date.now() - start < timeout) {
+      if (waitFor && this.buffer.includes(waitFor)) {
+        await sleep(300);
+        return this.buffer;
+      }
+      if (!waitFor && /OK|SUCCESS|WIPED|ERROR|FAILED/.test(this.buffer)) {
+        return this.buffer;
+      }
+      await sleep(50);
+    }
+    return this.buffer;
+  }
+
+  async disconnect() {
+    this.connected = false;
+    try { if (this.reader) { await this.reader.cancel(); this.reader.releaseLock(); } } catch(e) {}
+    try { if (this.writer) { this.writer.releaseLock(); } } catch(e) {}
+    try { if (this.port) { await this.port.close(); } } catch(e) {}
+    this.port = null;
+    this.reader = null;
+    this.writer = null;
+  }
+}
+
+// ═════════════════════════════════════════════════════════════════
+// Main App
+// ═════════════════════════════════════════════════════════════════
+const serial = new SerialConnection();
+let currentStep = 0;
+let wifiComplete = false;
+let stravaComplete = false;
+let featherInterval = null;
+
+// Config state
+const cfg = {
+  ssid: '', password: '', name: '', sport: 'Run',
+  goal: '1000', period: 'Yearly', refreshLabel: 'Once a day',
+  clientId: '', clientSecret: '', refreshToken: '',
+};
+
+// ── Step Indicator ──
+function renderSteps() {
+  const el = document.getElementById('step-indicator');
+  el.innerHTML = STEP_NAMES.map((name, i) => {
+    let cls = '';
+    if (i === 4) {
+      // Options tab — pinched fingers
+      cls = i === currentStep ? 'active' : '';
+      return `<div class="step ${cls}" data-step="${i}"><div class="step-dot">\u{1F90C}</div><div class="step-label">${name}</div></div>`;
+    }
+    const complete = (i === 0 && serial.connected) || (i === 1 && wifiComplete) || (i === 2 && stravaComplete);
+    if (complete) cls = 'complete';
+    else if (i === currentStep) cls = 'active';
+    const dot = complete ? '\u2713' : '\u25CF';
+    return `<div class="step ${cls}" data-step="${i}"><div class="step-dot">${dot}</div><div class="step-label">${name}</div></div>`;
+  }).join('');
+
+  el.querySelectorAll('.step').forEach(s => {
+    s.addEventListener('click', () => {
+      const step = parseInt(s.dataset.step);
+      if (!serial.connected && step > 0) { showPopup(`${F} Not Connected`, 'Please connect to your board first!', 'warning'); return; }
+      showStep(step);
+    });
+  });
+}
+
+// ── Navigation ──
+const backBtn = document.getElementById('back-btn');
+const nextBtn = document.getElementById('next-btn');
+backBtn.addEventListener('click', () => { if (currentStep > 0) showStep(currentStep - 1); });
+nextBtn.addEventListener('click', goNext);
+
+function updateNav() {
+  backBtn.style.display = currentStep === 0 ? 'none' : '';
+  if (currentStep === 0) {
+    nextBtn.textContent = 'Next \u2192';
+    nextBtn.className = 'btn btn-primary';
+    nextBtn.style.display = '';
+  } else if (currentStep === 1) {
+    nextBtn.textContent = 'Save WiFi \u2192';
+    nextBtn.className = 'btn btn-success';
+    nextBtn.style.display = '';
+  } else if (currentStep === 2) {
+    nextBtn.textContent = 'Save Strava \u2192';
+    nextBtn.className = 'btn btn-success';
+    nextBtn.style.display = '';
+  } else if (currentStep === 3) {
+    nextBtn.textContent = 'Finish Setup';
+    nextBtn.className = 'btn btn-success';
+    nextBtn.style.display = '';
+  } else {
+    nextBtn.style.display = 'none';
+  }
+}
+
+async function goNext() {
+  if (currentStep === 0) {
+    if (!serial.connected) { showPopup(`${F} Not Connected`, 'Please connect to your board first!', 'warning'); return; }
+    showStep(1);
+  } else if (currentStep === 1) {
+    readFormFields();
+    if (!cfg.ssid.trim()) { showPopup(`${F} Missing WiFi`, 'Please enter your WiFi name!', 'warning'); return; }
+    await saveWifi();
+  } else if (currentStep === 2) {
+    readFormFields();
+    await saveStrava();
+  } else if (currentStep === 3) {
+    readFormFields();
+    await finishSetup();
+  }
+}
+
+// ── Show Step ──
+function showStep(n) {
+  currentStep = n;
+  renderSteps();
+  updateNav();
+  const el = document.getElementById('content');
+  if (n === 0) renderConnect(el);
+  else if (n === 1) renderWifi(el);
+  else if (n === 2) renderStrava(el);
+  else if (n === 3) renderPersonalize(el);
+  else if (n === 4) renderOptions(el);
+}
+
+// Read current form field values into cfg
+function readFormFields() {
+  const v = (id) => { const e = document.getElementById(id); return e ? e.value : ''; };
+  cfg.ssid = v('f-ssid');
+  cfg.password = v('f-password');
+  cfg.clientId = v('f-client-id');
+  cfg.clientSecret = v('f-client-secret');
+  cfg.name = v('f-name');
+  cfg.sport = v('f-sport') || cfg.sport;
+  cfg.goal = v('f-goal') || cfg.goal;
+  cfg.period = v('f-period') || cfg.period;
+  cfg.refreshLabel = v('f-refresh') || cfg.refreshLabel;
+}
+
+// ═════════════════════════════════════════════════════════════════
+// Step Renderers
+// ═════════════════════════════════════════════════════════════════
+
+// ── Step 0: Connect ──
+function renderConnect(el) {
+  el.innerHTML = `<div class="card">
+    <h2>Connect Your Board</h2>
+    <p class="subtitle">Plug in your Ibis board via USB and click Connect below.<br>Your browser will show a port picker.</p>
+    <button class="btn btn-primary btn-lg" id="connect-btn">${serial.connected ? 'Disconnect' : 'Connect'}</button>
+    <div class="status ${serial.connected ? 'connected' : 'disconnected'}" id="conn-status">
+      ${serial.connected ? '\u2713 Connected '+F : '\u2716 Not connected'}
+    </div>
+    <span class="link" id="conn-help" style="margin-top:auto;padding-top:15px">Connection issues? Click here for help</span>
+  </div>`;
+
+  document.getElementById('connect-btn').addEventListener('click', toggleConnection);
+  document.getElementById('conn-help').addEventListener('click', () => showPopup(
+    `${F} Connection Help`,
+    '1. Make sure USB cable is plugged in\n\n2. Wait for screen to finish drawing\n\n3. Stare at the board to assert dominance\n\n4. Try turning it off and on again\n\n5. ACT LED should be blinking green\n\n6. Click Connect and try again'));
+}
+
+async function toggleConnection() {
+  if (serial.connected) {
+    await serial.disconnect();
+    wifiComplete = false;
+    stravaComplete = false;
+    showStep(0);
+    return;
+  }
+
+  try {
+    showLoading(`${F} Connecting ${F}`, funnyMsg('connect'));
+    await serial.connect();
+    await sleep(2000);
+
+    serial.onDisconnect = () => {
+      wifiComplete = false;
+      stravaComplete = false;
+      hideLoading();
+      showStep(0);
+      showPopup(`${F} Connection Lost`, 'Board disconnected!\n\nPlease reconnect and try again.', 'error');
+    };
+
+    updateLoading(funnyMsg('connect'));
+    const resp = await serial.sendCommand('PING', 'PONG', 10000);
+    if (!resp || !resp.includes('PONG')) throw new Error('No response from board');
+
+    updateLoading(funnyMsg('load_config'));
+    await autoLoadConfig();
+    hideLoading();
+
+    if (wifiComplete && stravaComplete) showStep(3);
+    else if (wifiComplete) showStep(2);
+    else showStep(1);
+  } catch (e) {
+    hideLoading();
+    await serial.disconnect();
+    showPopup(`${F} Connection Failed`, `Could not connect:\n${e.message}\n\nMake sure board is in setup mode!`, 'error');
+    showStep(0);
+  }
+}
+
+async function autoLoadConfig() {
+  const resp = await serial.sendCommand('GET_CONFIG', 'OK', 10000);
+  if (!resp) return;
+  try {
+    const start = resp.indexOf('{');
+    const end = resp.lastIndexOf('}') + 1;
+    if (start < 0 || end <= start) return;
+    const c = JSON.parse(resp.substring(start, end));
+
+    if (c.ssid) { cfg.ssid = c.ssid; cfg.password = c.password || ''; wifiComplete = true; }
+    if (c.clientID) {
+      cfg.clientId = c.clientID;
+      cfg.clientSecret = c.clientSecret || '';
+      cfg.refreshToken = c.refreshToken || '';
+      if (c.clientID && c.clientSecret && c.refreshToken) stravaComplete = true;
+    }
+    cfg.name = c.name || '';
+    cfg.sport = c.sport || 'Run';
+    cfg.goal = String(c.goal != null ? c.goal : 1000);
+    if (c.trackPeriod != null && c.trackPeriod < TRACK_PERIODS.length) cfg.period = TRACK_PERIODS[c.trackPeriod];
+    const hrs = c.refreshHours || 24;
+    const opt = REFRESH_OPTIONS.find(o => o.hours === hrs);
+    if (opt) cfg.refreshLabel = opt.label;
+  } catch (e) { console.error('Auto-load failed:', e); }
+}
+
+// ── Step 1: WiFi ──
+function renderWifi(el) {
+  el.innerHTML = `<div class="card">
+    <h2>${F} WiFi Settings ${F}</h2>
+    <p class="subtitle">Enter your home WiFi so Ibis can connect to the internet.*</p>
+    <div class="form-row">
+      <label>WiFi Name (SSID):</label>
+      <input type="text" id="f-ssid" value="${esc(cfg.ssid)}">
+    </div>
+    <div class="form-row">
+      <label>WiFi Password:</label>
+      <input type="password" id="f-password" value="${esc(cfg.password)}">
+      <label class="show-pw-label"><input type="checkbox" id="f-show-pw"> Show</label>
+    </div>
+    <p class="note">*WiFi only connects briefly to fetch Strava stats at each refresh interval.</p>
+  </div>`;
+
+  document.getElementById('f-show-pw').addEventListener('change', (e) => {
+    document.getElementById('f-password').type = e.target.checked ? 'text' : 'password';
+  });
+}
+
+async function saveWifi() {
+  showLoading(`${F} Saving WiFi ${F}`, funnyMsg('save_config'));
+  const config = buildConfig();
+  const resp = await serial.sendCommand('SET_CONFIG:' + JSON.stringify(config), 'SUCCESS', 10000);
+  if (!resp || !resp.includes('SUCCESS')) { hideLoading(); showPopup(`${F} Error`, 'Failed to save configuration.', 'error'); return; }
+
+  updateLoading(funnyMsg('test_wifi'));
+  const wifiResp = await serial.sendCommand('TEST_WIFI', 'WIFI_', 25000);
+  hideLoading();
+
+  if (!wifiResp || !wifiResp.includes('WIFI_OK')) {
+    showPopup(`${F} WiFi Failed`, 'WiFi connection failed!\n\nPlease check your credentials.', 'warning');
+    return;
+  }
+
+  wifiComplete = true;
+  if (stravaComplete) {
+    showPopup(`${F} WiFi Updated`, 'WiFi credentials saved and tested!', 'success');
+    showStep(3);
+  } else {
+    showPopup(`${F} WiFi Saved`, 'WiFi credentials saved and tested!\n\nNow let\'s connect Strava.', 'success');
+    showStep(2);
+  }
+}
+
+// ── Step 2: Strava ──
+function renderStrava(el) {
+  const hasToken = !!cfg.refreshToken;
+  el.innerHTML = `<div class="card">
+    <h2>Connect Strava</h2>
+    <p class="subtitle">Go to <span class="link" id="strava-link">strava.com/settings/api</span> and find your API credentials.<br>Fill in the Client ID and Client Secret below.</p>
+    <span class="link" id="strava-help" style="margin-bottom:15px">Don't have a Strava API yet? Click here for help!</span>
+    <div class="form-row">
+      <label>Client ID:</label>
+      <input type="text" id="f-client-id" value="${esc(cfg.clientId)}">
+    </div>
+    <div class="form-row">
+      <label>Client Secret:</label>
+      <input type="password" id="f-client-secret" value="${esc(cfg.clientSecret)}">
+    </div>
+    <button class="btn btn-success btn-lg" id="oauth-btn" style="margin-top:15px">\u{1F511} Let Ibis In! \u{1F511}</button>
+    ${hasToken ? '<div class="status ok" style="margin-top:8px">\u2713 The Ibis has Strava access!</div>' : ''}
+  </div>`;
+
+  document.getElementById('strava-link').addEventListener('click', () => window.open('https://www.strava.com/settings/api', '_blank'));
+  document.getElementById('strava-help').addEventListener('click', () => showPopup(
+    `${F} Strava Setup Guide`,
+    "1. Go to strava.com/settings/api and log in\n\n2. Click 'Create an App' (or 'My API Application')\n\n3. In 'Application Name', type 'Ibis Dash'\n   Fill in the other fields as you please\n\n4. Set 'Authorization Callback Domain'\n   to: localhost  and hit 'Save'\n\n5. Strava will show your Client ID & Secret\n   Enter these in Ibis Setup\n\n6. Then click 'Let Ibis In' to connect!"));
+  document.getElementById('oauth-btn').addEventListener('click', startOAuthFlow);
+}
+
+function startOAuthFlow() {
+  readFormFields();
+  const cid = cfg.clientId.trim();
+  const sec = cfg.clientSecret.trim();
+  if (!cid || !sec) { showPopup(`${F} Missing Info`, 'Enter Client ID and Secret first!', 'warning'); return; }
+
+  if (!wifiComplete) { showPopup(`${F} WiFi Required`, 'Please save your WiFi credentials first!\n\nThe board needs WiFi to exchange the Strava token.', 'warning'); return; }
+
+  const redirectUri = window.location.origin + window.location.pathname;
+  const params = new URLSearchParams({
+    client_id: cid,
+    redirect_uri: redirectUri,
+    response_type: 'code',
+    scope: 'read,activity:read_all',
+    approval_prompt: 'auto',
+  });
+
+  const popup = window.open('https://www.strava.com/oauth/authorize?' + params.toString(), 'strava-auth', 'width=600,height=700');
+
+  // Listen for the code from the popup
+  function onMessage(event) {
+    if (event.data && event.data.type === 'strava-oauth' && event.data.code) {
+      window.removeEventListener('message', onMessage);
+      exchangeToken(event.data.code);
+    }
+  }
+  window.addEventListener('message', onMessage);
+
+  // Fallback: poll popup URL (in case postMessage fails)
+  const pollInterval = setInterval(() => {
+    try {
+      if (!popup || popup.closed) { clearInterval(pollInterval); window.removeEventListener('message', onMessage); return; }
+      if (popup.location.href.includes('code=')) {
+        const url = new URL(popup.location.href);
+        const code = url.searchParams.get('code');
+        clearInterval(pollInterval);
+        window.removeEventListener('message', onMessage);
+        popup.close();
+        if (code) exchangeToken(code);
+      }
+    } catch (e) { /* cross-origin — popup still on strava.com */ }
+  }, 500);
+}
+
+async function exchangeToken(code) {
+  readFormFields();
+  showLoading(`${F} Exchanging Token ${F}`, funnyMsg('exchange'));
+  const payload = JSON.stringify({ clientId: cfg.clientId.trim(), clientSecret: cfg.clientSecret.trim(), code: code });
+  const resp = await serial.sendCommand('EXCHANGE_TOKEN:' + payload, 'TOKEN_', 60000);
+  hideLoading();
+
+  if (resp && resp.includes('TOKEN_OK:')) {
+    const match = resp.match(/TOKEN_OK:(\S+)/);
+    if (match) {
+      cfg.refreshToken = match[1];
+      showPopup(`${F} Strava Connected`, 'The Ibis has Strava access!', 'success');
+      showStep(2); // Re-render to show checkmark
+      return;
+    }
+  }
+
+  const errMatch = resp ? resp.match(/TOKEN_FAILED:(.+)/) : null;
+  const errMsg = errMatch ? errMatch[1] : 'Unknown error';
+  showPopup(`${F} Token Exchange Failed`, `Could not get Strava token:\n${errMsg}\n\nCheck your credentials and try again.`, 'error');
+}
+
+async function saveStrava() {
+  readFormFields();
+  const hasStrava = cfg.clientId.trim() && cfg.clientSecret.trim() && cfg.refreshToken;
+  if (!hasStrava) {
+    const skip = await showConfirm(`${F} Skip Strava?`, 'No Strava credentials entered.\n\nSkip Strava connection and continue?');
+    if (skip) showStep(3);
+    return;
+  }
+
+  showLoading(`${F} Saving Strava ${F}`, funnyMsg('save_config'));
+  const config = buildConfig();
+  const resp = await serial.sendCommand('SET_CONFIG:' + JSON.stringify(config), 'SUCCESS', 15000);
+  hideLoading();
+
+  if (resp && (resp.includes('SUCCESS') || resp.toLowerCase().includes('saved') || resp.includes('OK'))) {
+    stravaComplete = true;
+    showPopup(`${F} Strava Saved`, 'Strava credentials saved!', 'success');
+    showStep(3);
+  } else {
+    showPopup(`${F} Save Error`, 'Communication error while saving.\n\nYou can try again or skip to Finish Setup.', 'warning');
+  }
+}
+
+// ── Step 3: Personalize ──
+function renderPersonalize(el) {
+  const curOpt = REFRESH_OPTIONS.find(o => o.label === cfg.refreshLabel) || REFRESH_OPTIONS[3];
+  el.innerHTML = `<div class="card">
+    <h2>Personalize Your Dashboard</h2>
+    <p class="subtitle">Personalize your dashboard, set your name, sport, and goals.</p>
+    <div class="form-row">
+      <label>Your Name:</label>
+      <input type="text" id="f-name" value="${esc(cfg.name)}">
+    </div>
+    <div style="font-size:9px;color:var(--text-dim);width:100%;max-width:420px;padding:0 0 5px 160px">Leave blank to display 'STRAVA STATS' as the title</div>
+    <div class="form-row">
+      <label>Sport Type:</label>
+      <select id="f-sport">${SPORT_TYPES.map(s => `<option ${s===cfg.sport?'selected':''}>${s}</option>`).join('')}</select>
+    </div>
+    <div class="form-row">
+      <label>Distance Goal (km):</label>
+      <input type="text" id="f-goal" value="${esc(cfg.goal)}" style="max-width:100px">
+    </div>
+    <div class="form-row">
+      <label>Tracking Period:</label>
+      <select id="f-period">${TRACK_PERIODS.map(p => `<option ${p===cfg.period?'selected':''}>${p}</option>`).join('')}</select>
+    </div>
+    <div class="form-row">
+      <label>Refresh Interval:</label>
+      <select id="f-refresh">${REFRESH_OPTIONS.map(o => `<option ${o.label===cfg.refreshLabel?'selected':''}>${o.label}</option>`).join('')}</select>
+      <span class="battery-est" id="battery-est">${curOpt.battery}</span>
+    </div>
+  </div>`;
+
+  document.getElementById('f-refresh').addEventListener('change', (e) => {
+    const opt = REFRESH_OPTIONS.find(o => o.label === e.target.value);
+    document.getElementById('battery-est').textContent = opt ? opt.battery : '';
+  });
+}
+
+async function finishSetup() {
+  const hasWifi = !!cfg.ssid.trim();
+  const hasStrava = !!(cfg.clientId.trim() && cfg.clientSecret.trim() && cfg.refreshToken);
+  if (!hasWifi || !hasStrava) {
+    const missing = [];
+    if (!hasWifi) missing.push('WiFi');
+    if (!hasStrava) missing.push('Strava');
+    showPopup(`${F} Missing Settings`, `Please enter and save ${missing.join(' and ')}\ncredentials first!`, 'warning');
+    return;
+  }
+
+  const goalStr = cfg.goal.trim();
+  if (goalStr && isNaN(parseFloat(goalStr))) {
+    showPopup(`${F} Invalid Goal`, 'Distance goal must be a number!\n\nExample: 1000', 'warning');
+    return;
+  }
+
+  showLoading(`${F} Finishing Setup ${F}`, funnyMsg('save_config'), true);
+  const config = buildConfig();
+  const resp = await serial.sendCommand('SET_CONFIG:' + JSON.stringify(config), 'SUCCESS', 10000);
+  if (!resp || !resp.includes('SUCCESS')) { hideLoading(); showPopup(`${F} Error`, 'Failed to save configuration.', 'error'); return; }
+
+  updateLoading(funnyMsg('fetch_strava'));
+  const stravaResp = await serial.sendCommand('FETCH_STRAVA', 'DASHBOARD_DRAWN', 90000);
+  hideLoading();
+
+  if (stravaResp && stravaResp.includes('DASHBOARD_DRAWN')) {
+    showSetupComplete();
+  } else {
+    showPopup(`${F} Almost Done`,
+      'Settings saved but couldn\'t fetch Strava data.\n\nTry pressing BOOT button on the board\nor click Finish Setup again.', 'warning');
+  }
+}
+
+// ── Step 4: Options ──
+function renderOptions(el) {
+  el.innerHTML = `<div class="card">
+    <h2 class="danger">Delete Data From Board</h2>
+    <p class="subtitle">This will erase your WiFi credentials, Strava connection,<br>and all personal settings from the board.</p>
+    <button class="btn btn-danger btn-lg" id="wipe-btn">Delete Data</button>
+  </div>`;
+  document.getElementById('wipe-btn').addEventListener('click', wipeConfig);
+}
+
+async function wipeConfig() {
+  if (!serial.connected) { showPopup(`${F} Not Connected`, 'Please connect to your board first!', 'warning'); return; }
+  const ok = await showConfirm(`${F} Confirm Delete`,
+    'Are you sure you want to erase ALL settings?\n\nThis will remove:\n\u2022 WiFi credentials\n\u2022 Strava connection\n\u2022 All personalization\n\nThis cannot be undone!\n\n(This may take up to a minute)');
+  if (!ok) return;
+
+  showLoading(`${F} Deleting Data ${F}`, funnyMsg('wipe'));
+  const resp = await serial.sendCommand('DELETE_DATA', 'SETUP_SCREEN_DRAWN', 60000);
+
+  if (resp && resp.includes('WIPED')) {
+    cfg.ssid = ''; cfg.password = ''; cfg.name = ''; cfg.clientId = '';
+    cfg.clientSecret = ''; cfg.refreshToken = ''; cfg.sport = 'Run';
+    cfg.goal = '1000'; cfg.period = 'Yearly'; cfg.refreshLabel = 'Once a day';
+    wifiComplete = false; stravaComplete = false;
+    hideLoading();
+    showPopup(`${F} Data Deleted`, 'All settings erased!\n\nBoard is ready for fresh setup.', 'success');
+    renderSteps();
+  } else {
+    hideLoading();
+    showPopup(`${F} Error`, 'Failed to delete data from board.', 'error');
+  }
+}
+
+// ═════════════════════════════════════════════════════════════════
+// Config Builder
+// ═════════════════════════════════════════════════════════════════
+function buildConfig() {
+  const refreshOpt = REFRESH_OPTIONS.find(o => o.label === cfg.refreshLabel) || REFRESH_OPTIONS[3];
+  return {
+    ssid: cfg.ssid.trim(),
+    password: cfg.password,
+    name: cfg.name.trim(),
+    title: '',
+    clientID: cfg.clientId.trim(),
+    clientSecret: cfg.clientSecret.trim(),
+    refreshToken: cfg.refreshToken.trim(),
+    sport: cfg.sport,
+    goal: parseFloat(cfg.goal) || 1000,
+    trackPeriod: TRACK_PERIODS.indexOf(cfg.period),
+    refreshHours: refreshOpt.hours,
+  };
+}
+
+// ═════════════════════════════════════════════════════════════════
+// Loading Overlay
+// ═════════════════════════════════════════════════════════════════
+function showLoading(title, msg, showDashboardMsg) {
+  const ol = document.getElementById('loading-overlay');
+  document.getElementById('loading-title').textContent = title;
+  document.getElementById('loading-msg').textContent = msg;
+  document.getElementById('loading-feathers').textContent = F;
+  document.getElementById('loading-sub').textContent = showDashboardMsg ? 'This window will close once your dashboard\nsuccessfully displays your stats' : '';
+  ol.classList.remove('hidden');
+
+  if (featherInterval) clearInterval(featherInterval);
+  featherInterval = setInterval(() => {
+    const fe = document.getElementById('loading-feathers');
+    if (!fe) return;
+    fe.textContent = fe.textContent.length < 15 ? fe.textContent + F : F;
+  }, 150);
+}
+
+function updateLoading(msg) {
+  const el = document.getElementById('loading-msg');
+  if (el) el.textContent = msg;
+}
+
+function hideLoading() {
+  document.getElementById('loading-overlay').classList.add('hidden');
+  if (featherInterval) { clearInterval(featherInterval); featherInterval = null; }
+}
+
+// ═════════════════════════════════════════════════════════════════
+// Popup / Confirm
+// ═════════════════════════════════════════════════════════════════
+function showPopup(title, msg, type) {
+  return new Promise(resolve => {
+    const colors = { error: 'var(--danger)', warning: 'var(--accent)', success: 'var(--success)', info: 'var(--accent)' };
+    const color = colors[type] || colors.info;
+    const box = document.getElementById('popup-box');
+    box.innerHTML = `<h3 style="color:${color}">${title}</h3><div class="popup-msg">${esc(msg)}</div><div class="popup-btns"><button class="btn btn-primary" id="popup-ok">OK</button></div>`;
+    document.getElementById('popup-overlay').classList.remove('hidden');
+    document.getElementById('popup-ok').addEventListener('click', () => {
+      document.getElementById('popup-overlay').classList.add('hidden');
+      resolve();
+    });
+  });
+}
+
+function showConfirm(title, msg) {
+  return new Promise(resolve => {
+    const box = document.getElementById('popup-box');
+    box.innerHTML = `<h3 style="color:var(--accent)">${title}</h3><div class="popup-msg">${esc(msg)}</div><div class="popup-btns"><button class="btn btn-success" id="popup-yes">Yes</button><button class="btn btn-secondary" id="popup-no">No</button></div>`;
+    document.getElementById('popup-overlay').classList.remove('hidden');
+    document.getElementById('popup-yes').addEventListener('click', () => { document.getElementById('popup-overlay').classList.add('hidden'); resolve(true); });
+    document.getElementById('popup-no').addEventListener('click', () => { document.getElementById('popup-overlay').classList.add('hidden'); resolve(false); });
+  });
+}
+
+function showSetupComplete() {
+  const box = document.getElementById('popup-box');
+  box.className = 'overlay-box complete-box';
+  box.innerHTML = `<h3>Setup Complete!</h3>
+    <p style="color:var(--text);font-size:11px;margin:15px 0 20px;line-height:1.5">The dashboard is now correctly displaying<br>your Strava stats! You can now:</p>
+    <button class="btn btn-danger" id="complete-close">\u2716  Close Ibis Setup  \u2716</button>
+    <button class="btn btn-secondary" id="complete-back">${F}  Go back to Ibis Setup  ${F}</button>`;
+  document.getElementById('popup-overlay').classList.remove('hidden');
+  document.getElementById('complete-close').addEventListener('click', () => window.close());
+  document.getElementById('complete-back').addEventListener('click', () => {
+    document.getElementById('popup-overlay').classList.add('hidden');
+    box.className = 'overlay-box';
+    showStep(currentStep);
+  });
+}
+
+// ── Escape HTML ──
+function esc(s) { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+
+// ═════════════════════════════════════════════════════════════════
+// Boot
+// ═════════════════════════════════════════════════════════════════
+showStep(0);
+
+} // end if __bootApp
+</script>
+</body>
+</html>

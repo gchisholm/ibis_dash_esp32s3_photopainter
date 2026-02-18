@@ -1971,6 +1971,75 @@ void processSerialCommand(String command) {
       }
     }
   }
+  else if (command.startsWith("EXCHANGE_TOKEN:")) {
+    // Exchange OAuth authorization code for refresh token
+    // Used by web setup app (browser can't POST to Strava due to CORS)
+    String tokenJson = command.substring(15);
+    USBSerial.println("Exchanging OAuth token...");
+
+    DynamicJsonDocument tokenDoc(512);
+    DeserializationError tokenErr = deserializeJson(tokenDoc, tokenJson);
+    if (tokenErr) {
+      USBSerial.print("TOKEN_FAILED:JSON error - ");
+      USBSerial.println(tokenErr.c_str());
+      return;
+    }
+
+    String exClientId = tokenDoc["clientId"].as<String>();
+    String exClientSecret = tokenDoc["clientSecret"].as<String>();
+    String exCode = tokenDoc["code"].as<String>();
+
+    if (exClientId.length() == 0 || exClientSecret.length() == 0 || exCode.length() == 0) {
+      USBSerial.println("TOKEN_FAILED:Missing fields");
+      return;
+    }
+
+    // Need WiFi for the exchange
+    loadConfiguration();
+    if (WIFI_SSID.length() == 0) {
+      USBSerial.println("TOKEN_FAILED:No WiFi configured");
+      return;
+    }
+
+    USBSerial.println("Connecting to WiFi for token exchange...");
+    connectWiFi();
+
+    if (WiFi.status() != WL_CONNECTED) {
+      USBSerial.println("TOKEN_FAILED:WiFi connection failed");
+      return;
+    }
+
+    feedWatchdog();
+
+    HTTPClient tokenHttp;
+    String tokenUrl = "https://www.strava.com/oauth/token";
+    tokenUrl += "?client_id=" + exClientId;
+    tokenUrl += "&client_secret=" + exClientSecret;
+    tokenUrl += "&code=" + exCode;
+    tokenUrl += "&grant_type=authorization_code";
+
+    tokenHttp.begin(tokenUrl);
+    int tokenHttpCode = tokenHttp.POST("");
+
+    if (tokenHttpCode == 200) {
+      JsonDocument respDoc;
+      deserializeJson(respDoc, tokenHttp.getString());
+      String newRefreshToken = respDoc["refresh_token"].as<String>();
+
+      if (newRefreshToken.length() > 0) {
+        USBSerial.print("TOKEN_OK:");
+        USBSerial.println(newRefreshToken);
+      } else {
+        USBSerial.println("TOKEN_FAILED:No refresh_token in response");
+      }
+    } else {
+      USBSerial.print("TOKEN_FAILED:HTTP ");
+      USBSerial.println(tokenHttpCode);
+    }
+
+    tokenHttp.end();
+    disconnectWiFi();
+  }
   else if (command == "SHOW_SETUP_SCREEN") {
     // Draw setup screen (used after wipe)
     USBSerial.println("Drawing setup screen...");
